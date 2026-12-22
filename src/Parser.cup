@@ -1,0 +1,38 @@
+// Palabras reservadas
+terminal String GLOB, LOC, GIFT, COAL, NAVIDAD;
+terminal String IF, ELIF, ELSE, LOOP, EXIT, WHEN, END;
+terminal String SWITCH, RETURN, BREAK, SHOW, GET;
+
+// Tipos de datos
+terminal String TIPO_INT, TIPO_FLOAT, TIPO_BOOL;
+terminal String TIPO_CHAR, TIPO_STRING;
+
+// Identificadores y literales
+terminal String ID, NUM, FLOAT;
+terminal String CHAR_LITERAL, STRING_LITERAL, BOOL_LITERAL;
+
+// Operadores aritmeticos
+terminal String SUMA, RESTA, MULTIPLICACION;
+terminal String DIVISION, DIVISION_ENTERA, MODULO, POTENCIA;
+terminal String INCREMENTO, DECREMENTO;
+
+// Operadores relacionales
+terminal String MENOR, MENOR_IGUAL;
+terminal String MAYOR, MAYOR_IGUAL;
+terminal String IGUAL, DIFERENTE;
+
+// Operadores logicos
+terminal String AND, OR, NOT;
+
+// Delimitadores y simbolos especiales
+terminal String ASIGNACION;
+terminal String BLOQUE_ABRE, BLOQUE_CIERRA;
+terminal String PARENTESIS_ABRE, PARENTESIS_CIERRA;
+terminal String CORCHETE_ABRE, CORCHETE_CIERRA;
+terminal String FINEXPR, COMA;
+
+// Estructura provisional para generar sym.java
+non terminal inicio;
+start with inicio;
+
+inicio ::= ;
