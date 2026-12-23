@@ -2,31 +2,23 @@ import java_cup.runtime.Symbol;
 
 %%
 
-// Configuracion del analizador lexico.
-// Habilita la compatibilidad con CUP, caracteres Unicode
-// y el seguimiento de lineas y columnas.
+// Configuracion del analizador lexico
 %public
 %class Lexer
 %unicode
 %cup
 %line
 %column
-
-// Estado exclusivo para la recuperacion de errores lexicos.
 %xstate PANICO
 
 %{
 
     private int cantidadErrores = 0;
 
-    /**
-     * Genera un token a partir del lexema reconocido.
-     *
-     * Entrada: identificador del terminal definido en sym.
-     * Salida: objeto Symbol con tipo, lexema, linea y columna.
-     * Restriccion: el lexema debe haber sido reconocido
-     * previamente por una regla lexica.
-     */
+    // Objetivo: generar un token conservando el lexema y su ubicacion.
+    // Entrada: tipo, constante de la clase sym.
+    // Salida: Symbol con tipo, linea, columna y lexema.
+    // Restriccion: linea y columna se cuentan desde 1.
     private Symbol token(int tipo) {
         return new Symbol(
             tipo,
@@ -36,14 +28,10 @@ import java_cup.runtime.Symbol;
         );
     }
 
-    /**
-     * Reporta un error lexico y activa el modo panico.
-     *
-     * Entrada: mensaje descriptivo del error.
-     * Salida: reporte del error con su ubicacion.
-     * Efectos: incrementa el contador de errores y
-     * cambia el estado lexico a PANICO.
-     */
+    // Objetivo: reportar un error lexico y activar el modo panico.
+    // Entrada: mensaje, descripcion del error.
+    // Salida: ninguna, imprime el error en System.err.
+    // Restriccion: el resto de la linea se descarta.
     private void errorLexico(String mensaje) {
         cantidadErrores++;
 
@@ -58,34 +46,73 @@ import java_cup.runtime.Symbol;
         yybegin(PANICO);
     }
 
-    /**
-     * Retorna la cantidad acumulada de errores lexicos
-     * detectados durante el procesamiento del archivo fuente.
-     *
-     * Entrada: ninguna.
-     * Salida: cantidad de errores detectados.
-     */
+    // Objetivo: consultar cuantos errores lexicos se detectaron.
+    // Entrada: ninguna.
+    // Salida: cantidad de errores.
     public int getCantidadErrores() {
         return cantidadErrores;
     }
 
 %}
 
-// Definiciones regulares para espacios y saltos de linea.
-// Se contemplan los formatos de salto de linea LF, CRLF y CR.
+// Definiciones regulares
 SaltoLinea = \r\n|\r|\n
 Espacio = [ \t\f]+
 
+Letra = [a-zA-Z_]
+Digito = [0-9]
+Identificador = {Letra}({Letra}|{Digito})*
+
+Entero = {Digito}+
+Flotante = {Digito}+ "." {Digito}+
+
+// Un solo caracter entre comillas simples
+Caracter = "'" [^'\r\n] "'"
+
+// Cero o mas caracteres entre comillas dobles, en una sola linea
+Cadena = \" [^\"\r\n]* \"
+
+// Desde | hasta el final de la linea
+ComentarioLinea = "|" [^\r\n]*
+
+// Desde ¡ hasta el primer !, puede abarcar varias lineas
+ComentarioBloque = "¡" [^!]* "!"
+
 %%
 
-// Estado de analisis normal.
-// Reconoce los lexemas y retorna sus tokens correspondientes.
-// Ante un caracter no reconocido, activa el modo panico.
 <YYINITIAL> {
 
-    // Operadores aritmeticos.
-    // Reconoce los operadores unarios y binarios
-    // establecidos en la especificacion del lenguaje.
+    // Palabras reservadas
+    "glob"    { return token(sym.GLOB); }
+    "loc"     { return token(sym.LOC); }
+    "gift"    { return token(sym.GIFT); }
+    "coal"    { return token(sym.COAL); }
+    "navidad" { return token(sym.NAVIDAD); }
+    "if"      { return token(sym.IF); }
+    "elif"    { return token(sym.ELIF); }
+    "else"    { return token(sym.ELSE); }
+    "loop"    { return token(sym.LOOP); }
+    "exit"    { return token(sym.EXIT); }
+    "when"    { return token(sym.WHEN); }
+    "end"     { return token(sym.END); }
+    "switch"  { return token(sym.SWITCH); }
+    "return"  { return token(sym.RETURN); }
+    "break"   { return token(sym.BREAK); }
+    "show"    { return token(sym.SHOW); }
+    "get"     { return token(sym.GET); }
+
+    // Tipos de datos
+    "int"     { return token(sym.TIPO_INT); }
+    "float"   { return token(sym.TIPO_FLOAT); }
+    "bool"    { return token(sym.TIPO_BOOL); }
+    "char"    { return token(sym.TIPO_CHAR); }
+    "string"  { return token(sym.TIPO_STRING); }
+
+    // Literales booleanos
+    "true"    { return token(sym.BOOL_LITERAL); }
+    "false"   { return token(sym.BOOL_LITERAL); }
+
+    // Operadores aritmeticos
     "++"  { return token(sym.INCREMENTO); }
     "--"  { return token(sym.DECREMENTO); }
     "//"  { return token(sym.DIVISION_ENTERA); }
@@ -96,9 +123,17 @@ Espacio = [ \t\f]+
     "mod" { return token(sym.MODULO); }
     "pot" { return token(sym.POTENCIA); }
 
-    // Operadores relacionales.
-    // Retorna el token correspondiente a cada operador
-    // de comparacion definido en el lenguaje.
+    // Identificadores: van despues de todas las palabras reservadas,
+    // porque si dos reglas calzan con el mismo texto gana la primera
+    {Identificador} { return token(sym.ID); }
+
+    // Literales numericos, de caracter y de cadena
+    {Flotante} { return token(sym.FLOAT); }
+    {Entero}   { return token(sym.NUM); }
+    {Caracter} { return token(sym.CHAR_LITERAL); }
+    {Cadena}   { return token(sym.STRING_LITERAL); }
+
+    // Operadores relacionales
     "<="  { return token(sym.MENOR_IGUAL); }
     ">="  { return token(sym.MAYOR_IGUAL); }
     "!="  { return token(sym.DIFERENTE); }
@@ -106,16 +141,12 @@ Espacio = [ \t\f]+
     ">"   { return token(sym.MAYOR); }
     "="   { return token(sym.IGUAL); }
 
-    // Operadores logicos.
-    // Reconoce los simbolos Unicode definidos para
-    // conjuncion, disyuncion y negacion.
+    // Operadores logicos
     "λ" { return token(sym.AND); }
     "θ" { return token(sym.OR); }
     "Σ" { return token(sym.NOT); }
 
-    // Delimitadores y simbolos especiales.
-    // Reconoce los caracteres establecidos en el Anexo I.
-    // La validacion de su orden corresponde al analisis sintactico.
+    // Delimitadores y simbolos especiales
     "Ͱ" { return token(sym.ASIGNACION); }
     "¿" { return token(sym.BLOQUE_ABRE); }
     "?" { return token(sym.BLOQUE_CIERRA); }
@@ -126,23 +157,25 @@ Espacio = [ \t\f]+
     "»" { return token(sym.FINEXPR); }
     "," { return token(sym.COMA); }
 
-    // Consume espacios y saltos de linea sin generar tokens.
+    // Ignorar comentarios
+    {ComentarioLinea}|{ComentarioBloque} { }
+
+    // Ignorar espacios y saltos de linea
     {Espacio}|{SaltoLinea} { }
 
-    // Regla de deteccion de errores lexicos.
-    // Se aplica cuando ninguna de las reglas anteriores
-    // reconoce el caracter de entrada.
+    // Detectar literales y comentarios sin cerrar
+    \"  { errorLexico("Cadena sin cerrar"); }
+    "'" { errorLexico("Caracter mal formado o sin cerrar"); }
+    "¡" { errorLexico("Comentario de bloque sin cerrar"); }
+
+    // Detectar caracteres no reconocidos
     [^] { errorLexico("Caracter no reconocido"); }
 }
 
-// Estado exclusivo de recuperacion de errores lexicos.
-// Descarta los caracteres restantes de la linea sin generar tokens.
-// Al encontrar un salto de linea, retorna al estado YYINITIAL.
+// Recuperacion de errores en modo panico
 <PANICO> {
 
-    // Descarta el contenido restante de la linea.
     [^\r\n]+ { }
 
-    // Finaliza la recuperacion y reanuda el analisis normal.
     {SaltoLinea} { yybegin(YYINITIAL); }
 }
