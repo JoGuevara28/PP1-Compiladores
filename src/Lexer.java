@@ -296,7 +296,14 @@ public class Lexer implements java_cup.runtime.Scanner {
 
     private int cantidadErrores = 0;
 
-    // Genera un token conservando el lexema y su ubicacion.
+    /**
+     * Genera un token a partir del lexema reconocido.
+     *
+     * Entrada: identificador del terminal definido en sym.
+     * Salida: objeto Symbol con tipo, lexema, linea y columna.
+     * Restriccion: el lexema debe haber sido reconocido
+     * previamente por una regla lexica.
+     */
     private Symbol token(int tipo) {
         return new Symbol(
             tipo,
@@ -306,7 +313,14 @@ public class Lexer implements java_cup.runtime.Scanner {
         );
     }
 
-    // Reporta el error y activa el modo panico.
+    /**
+     * Reporta un error lexico y activa el modo panico.
+     *
+     * Entrada: mensaje descriptivo del error.
+     * Salida: reporte del error con su ubicacion.
+     * Efectos: incrementa el contador de errores y
+     * cambia el estado lexico a PANICO.
+     */
     private void errorLexico(String mensaje) {
         cantidadErrores++;
 
@@ -321,7 +335,13 @@ public class Lexer implements java_cup.runtime.Scanner {
         yybegin(PANICO);
     }
 
-    // Retorna la cantidad de errores detectados.
+    /**
+     * Retorna la cantidad acumulada de errores lexicos
+     * detectados durante el procesamiento del archivo fuente.
+     *
+     * Entrada: ninguna.
+     * Salida: cantidad de errores detectados.
+     */
     public int getCantidadErrores() {
         return cantidadErrores;
     }
