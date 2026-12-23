@@ -1,0 +1,22 @@
+glob loc gift coal navidad if elif else loop exit when end switch return break show get
+
+int float bool char string
+
+x miVar _a1
+
+0 12 4566 0.0 12.45 0.0001
+
+'a' 'X' "Hola mundo" true false
+
++ - * / // mod pot ++ --
+
+< <= > >= = !=
+
+λ θ Σ
+
+Ͱ ¿ ? є э ʃ ʅ » ,
+
+| Comentario de una linea
+
+¡ Comentario
+de multiples lineas !
